@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="shell">
+        <section class="card wide">
+            <h1>Calculated GPA Modules</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module Code</th>
+                            <th>Title</th>
+                            <th>Grade</th>
+                            <th>GPA Credit</th>
+                            <th>Grade Point</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in modules %}
+                        <tr>
+                            <td>{{ row.module_code }}</td>
+                            <td>{{ row.module_title }}</td>
+                            <td>{{ row.grade }}</td>
+                            <td>{{ '%.2f' | format(row.gpa_credit) }}</td>
+                            <td>{{ '%.2f' | format(row.grade_point) }}</td>
+                        </tr>
+                    {% endfor %}
+                    {% if not modules %}
+                        <tr>
+                            <td colspan="5" class="empty">No GPA modules available for calculation.</td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="metrics">
+                <p><strong>Total GPA Credits:</strong> {{ '%.2f' | format(total_gpa_credits) }}</p>
+                <p class="cgpa"><strong>Final CGPA:</strong> {{ '%.2f' | format(cgpa) }} / 4.2</p>
+            </div>
+
+            <h2>International Equivalents</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Country / Method</th>
+                            <th>Equivalent</th>
+                            <th>Scale</th>
+                            <th>Method Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for conv in conversions %}
+                        <tr>
+                            <td>{{ conv.label }}</td>
+                            <td>{{ '%.2f' | format(conv.value) }}</td>
+                            <td>{{ conv.scale }}</td>
+                            <td>{{ conv.note }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <a href="{{ url_for('index') }}" class="link-btn">Upload Another PDF</a>
+        </section>
+    </main>
+</body>
+</html>
